@@ -5,18 +5,91 @@
      Licensed under the MIT License.
      See LICENSE file in the project root for full license information.
 -->
-<TextView
+<RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/hello_world_text_View"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:elegantTextHeight="true"
-    android:fontFamily="monospace"
-    android:gravity="center"
-    android:lineSpacingMultiplier="2"
-    android:textAppearance="@android:style/TextAppearance.Large"
-    android:textColor="@color/hello_color"
-    tools:context=".MainActivity"
-    tools:ignore="UnusedAttribute">
-</TextView>
+    android:background="#1E1E1E"
+    tools:context=".MainActivity">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Landing Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#2D2D2D"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/landing_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textAppearance="@android:style/TextAppearance.Large"
+                android:textColor="#FFFFFF"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/current_status_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="#4CAF50"
+                android:textSize="14sp"
+                android:fontFamily="monospace"
+                android:text="Status: Loading..." />
+
+            <TextView
+                android:id="@+id/permission_error_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:textColor="#FF4444"
+                android:textSize="14sp"
+                android:visibility="gone"
+                android:text="Location permission required for monitoring." />
+        </LinearLayout>
+
+        <!-- Log Section -->
+        <ScrollView
+            android:id="@+id/log_scroll_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/log_text_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:gravity="start"
+                android:lineSpacingExtra="4dp"
+                android:textAppearance="@android:style/TextAppearance.Small"
+                android:textColor="#CCCCCC"
+                android:textIsSelectable="true" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- Settings Button (Hamburger) -->
+    <ImageButton
+        android:id="@+id/settings_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentRight="true"
+        android:layout_margin="8dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:src="@android:drawable/ic_menu_sort_by_size"
+        android:contentDescription="Settings"
+        android:tint="#FFFFFF" />
+
+</RelativeLayout>
