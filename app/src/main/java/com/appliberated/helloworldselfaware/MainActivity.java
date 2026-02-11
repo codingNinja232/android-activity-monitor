@@ -21,6 +21,7 @@ import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.AlarmClock;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -38,6 +39,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -55,7 +57,7 @@ public class MainActivity extends Activity implements View.OnLongClickListener {
     // Monitoring Configuration (Persisted)
     private String targetWifiSsid = "DhruvJio";
     private int monitorIntervalSeconds = 30;
-    private float geofenceRadiusMeters = 100f;
+    private float geofenceRadiusMeters = 500f;
 
     // Location coordinates (Persisted)
     private double homeLatitude = 0.0, homeLongitude = 0.0;
@@ -107,7 +109,7 @@ public class MainActivity extends Activity implements View.OnLongClickListener {
         SharedPreferences prefs = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE);
         targetWifiSsid = prefs.getString("target_ssid", "DhruvJio");
         monitorIntervalSeconds = prefs.getInt("interval_sec", 30);
-        geofenceRadiusMeters = prefs.getFloat("radius_meters", 100f);
+        geofenceRadiusMeters = prefs.getFloat("radius_meters", 500f);
         homeLatitude = Double.longBitsToDouble(prefs.getLong("home_lat", Double.doubleToLongBits(0.0)));
         homeLongitude = Double.longBitsToDouble(prefs.getLong("home_long", Double.doubleToLongBits(0.0)));
         workLatitude = Double.longBitsToDouble(prefs.getLong("work_lat", Double.doubleToLongBits(0.0)));
@@ -303,11 +305,11 @@ public class MainActivity extends Activity implements View.OnLongClickListener {
         // Finalize Log & Update UI
         final String logEntry = logEntryBuilder.toString();
         final String locationLabel = isCurrentlyAtHome ? "Home" : (isCurrentlyAtWork ? "Work" : "Unknown");
-        final String ssidLabel = (currentSsid != null) ? currentSsid : "None";
 
-        runOnUiThread(() -> liveStatusSummaryTextView.setText(String.format("WiFi: %s | Loc: %s", ssidLabel, locationLabel)));
+        runOnUiThread(() -> liveStatusSummaryTextView.setText(String.format("Loc: %s | Updated at: %s",
+                locationLabel, timestamp)));
 
-        if (stateChanged || logEntry.equals("[" + timestamp + "]")) {
+        if (stateChanged) {
             persistLogEntryToFile(logEntry);
             updateLogConsoleUI(logEntry);
         }
@@ -334,9 +336,38 @@ public class MainActivity extends Activity implements View.OnLongClickListener {
             if (alertBuilder.length() > 0) alertBuilder.append("\n");
             isCurrentlyAtWork = atWorkNow;
             alertBuilder.append(isCurrentlyAtWork ? ">> Entered WORK area" : "<< Left WORK area");
+
+            // Set alarm when entering Work area
+            if (isCurrentlyAtWork) {
+                setWorkAlarm();
+            }
         }
 
         return alertBuilder.length() > 0 ? alertBuilder.toString() : null;
+    }
+
+    private void setWorkAlarm() {
+        Calendar calendar = Calendar.getInstance();
+        calendar.add(Calendar.HOUR_OF_DAY, 6);
+
+        int hour = calendar.get(Calendar.HOUR_OF_DAY);
+        int minute = calendar.get(Calendar.MINUTE);
+
+        Intent intent = new Intent(AlarmClock.ACTION_SET_ALARM)
+                .putExtra(AlarmClock.EXTRA_MESSAGE, "Leave for home")
+                .putExtra(AlarmClock.EXTRA_HOUR, hour)
+                .putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                .putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+
+        // Always log that we are attempting to set the alarm
+        logEvent("Attempting to set work alarm for: " + hour + ":" + String.format("%02d", minute));
+
+        try {
+            startActivity(intent);
+            logEvent("Alarm intent sent to system.");
+        } catch (Exception e) {
+            logEvent("CRITICAL ERROR: Failed to set alarm. " + e.getMessage());
+        }
     }
 
     private String fetchConnectedWifiSsid() {
